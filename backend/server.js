@@ -16,21 +16,13 @@ app.get("/", (req, res) => {
 app.post("/api/analyze", (req, res) => {
     const { statementA, statementB } = req.body;
 
-    if (
-        typeof statementA !== "string" ||
-        typeof statementB !== "string" ||
-        !statementA.trim() ||
-        !statementB.trim()
-    ) {
+    if (!statementA || !statementB) {
         return res.status(400).json({
             error: "Both statements are required"
         });
     }
 
-    const result = analyzeStatements(
-        statementA,
-        statementB
-    );
+    const result = analyzeStatements(statementA, statementB);
 
     res.json(result);
 });

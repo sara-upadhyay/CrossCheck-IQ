@@ -1,122 +1,160 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+
+import { useState } from "react";
+import axios from "axios";
+import { ShieldCheck, AlertTriangle, ScanSearch } from "lucide-react";
 
 function App() {
-  const [count, setCount] = useState(0)
+  const [statementA, setStatementA] = useState("");
+  const [statementB, setStatementB] = useState("");
+  const [result, setResult] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+
+  const analyze = async () => {
+    if (!statementA.trim() || !statementB.trim()) {
+      setError("Please enter both statements.");
+      return;
+    }
+
+    setLoading(true);
+    setError("");
+    setResult(null);
+
+    try {
+      const response = await axios.post(
+        "http://localhost:5000/api/analyze",
+        { statementA, statementB }
+      );
+
+      setResult(response.data);
+    } catch (err) {
+      setError("Analysis failed. Check your backend.");
+    } finally {
+      setLoading(false);
+    }
+  };
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
+    <div className="min-h-screen bg-slate-950 text-white p-8">
+
+      <header className="flex items-center gap-3 border-b border-slate-800 pb-5">
+        <ShieldCheck size={36} className="text-blue-400" />
+        <h1 className="text-3xl font-bold">CrossCheck IQ</h1>
+      </header>
+
+      <main className="max-w-6xl mx-auto mt-10">
+
+        <h2 className="text-4xl font-bold text-center">
+          Cross-Statement Analysis
+        </h2>
+
+        <p className="text-slate-400 text-center mt-3">
+          Every statement. Every detail. Cross-checked.
+        </p>
+
+        <div className="grid md:grid-cols-2 gap-6 mt-10">
+
+          <div className="bg-slate-900 p-6 rounded-xl">
+            <h3 className="text-xl font-semibold mb-4">
+              Statement A
+            </h3>
+
+            <textarea
+              value={statementA}
+              onChange={(e) => setStatementA(e.target.value)}
+              placeholder="Enter first fictional statement..."
+              className="w-full h-52 bg-slate-800 rounded-lg p-4 outline-none"
+            />
+          </div>
+
+          <div className="bg-slate-900 p-6 rounded-xl">
+            <h3 className="text-xl font-semibold mb-4">
+              Statement B
+            </h3>
+
+            <textarea
+              value={statementB}
+              onChange={(e) => setStatementB(e.target.value)}
+              placeholder="Enter second fictional statement..."
+              className="w-full h-52 bg-slate-800 rounded-lg p-4 outline-none"
+            />
+          </div>
+
         </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
+
         <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
+          onClick={analyze}
+          disabled={loading}
+          className="bg-blue-600 hover:bg-blue-700 disabled:opacity-50 px-8 py-3 rounded-lg flex items-center gap-2 mx-auto mt-6"
         >
-          Count is {count}
+          <ScanSearch size={20} />
+          {loading ? "Analyzing..." : "Analyze Statements"}
         </button>
-      </section>
 
-      <div className="ticks"></div>
+        {error && (
+          <p className="text-red-400 text-center mt-4">
+            {error}
+          </p>
+        )}
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
+        {result && (
+          <div className="mt-10">
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+            <h2 className="text-2xl font-bold mb-5">
+              Analysis Results
+            </h2>
+
+            <div className="bg-slate-900 p-6 rounded-xl mb-6">
+              <p className="text-slate-400">
+                Potential Inconsistencies
+              </p>
+
+              <h3 className="text-4xl font-bold text-orange-400">
+                {result.conflicts.length}
+              </h3>
+            </div>
+
+            {result.conflicts.length === 0 && (
+              <p className="text-green-400">
+                No inconsistencies detected by the current rules.
+              </p>
+            )}
+
+            {result.conflicts.map((conflict, index) => (
+              <div
+                key={index}
+                className="bg-slate-900 border border-slate-700 p-6 rounded-xl mb-4"
+              >
+                <h3 className="flex items-center gap-2 text-orange-400 text-xl capitalize">
+                  <AlertTriangle size={20} />
+                  {conflict.category} mismatch
+                </h3>
+
+                <div className="grid md:grid-cols-2 gap-4 mt-4">
+                  <div className="bg-slate-800 p-4 rounded-lg">
+                    <p className="text-slate-400">Statement A</p>
+                    <p>{conflict.statementA}</p>
+                  </div>
+
+                  <div className="bg-slate-800 p-4 rounded-lg">
+                    <p className="text-slate-400">Statement B</p>
+                    <p>{conflict.statementB}</p>
+                  </div>
+                </div>
+              </div>
+            ))}
+
+            <p className="text-slate-400 text-sm mt-5">
+              Potential inconsistencies require human review.
+              They are not proof of wrongdoing.
+            </p>
+
+          </div>
+        )}
+
+      </main>
+    </div>
+  );
 }
 
-export default App
+export default App;
