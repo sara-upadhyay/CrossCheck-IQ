@@ -35,9 +35,9 @@ async function analyzeAI(a, b) {
     const sum = exp.reduce((a, b) => a + b, 0);
 
     return {
-        entailment: exp[0] / sum,
+        contradiction: exp[0] / sum,
         neutral: exp[1] / sum,
-        contradiction: exp[2] / sum
+        entailment: exp[2] / sum
     };
 }
 
