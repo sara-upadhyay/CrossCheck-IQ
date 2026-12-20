@@ -47,7 +47,43 @@ function App() {
         <h2 className="text-4xl font-bold text-center">
           Cross-Statement Analysis
         </h2>
+        {result?.ai && (
+  <div className="bg-slate-900 border border-blue-500/30 p-6 rounded-xl mb-6">
 
+    <h3 className="text-xl font-bold text-blue-400 mb-5">
+      AI Semantic Analysis
+    </h3>
+
+    {Object.entries(result.ai).map(([label, score]) => (
+      <div key={label} className="mb-4">
+
+        <div className="flex justify-between mb-2">
+          <span className="capitalize">{label}</span>
+          <span>{(score * 100).toFixed(1)}%</span>
+        </div>
+
+        <div className="w-full bg-slate-800 rounded-full h-3">
+          <div
+            className={`h-3 rounded-full ${
+              label === "contradiction"
+                ? "bg-red-500"
+                : label === "entailment"
+                ? "bg-green-500"
+                : "bg-yellow-500"
+            }`}
+            style={{ width: `${score * 100}%` }}
+          />
+        </div>
+
+      </div>
+    ))}
+
+    <p className="text-sm text-slate-400 mt-4">
+      Model estimates require human verification.
+    </p>
+
+  </div>
+)}
         <p className="text-slate-400 text-center mt-3">
           Every statement. Every detail. Cross-checked.
         </p>

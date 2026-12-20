@@ -1,8 +1,7 @@
 const express = require("express");
 const cors = require("cors");
 const analyzeStatements = require("./services/analyzer");
-
-require("dotenv").config();
+const analyzeAI = require("./services/aiAnalyzer");
 
 const app = express();
 
@@ -13,16 +12,28 @@ app.get("/", (req, res) => {
     res.send("CrossCheck IQ Backend is Running");
 });
 
-app.post("/api/analyze", (req, res) => {
+app.post("/api/analyze", async (req, res) => {
     const { statementA, statementB } = req.body;
 
-    if (!statementA || !statementB) {
+    if (
+        typeof statementA !== "string" ||
+        typeof statementB !== "string" ||
+        !statementA.trim() ||
+        !statementB.trim()
+    ) {
         return res.status(400).json({
             error: "Both statements are required"
         });
     }
 
     const result = analyzeStatements(statementA, statementB);
+
+    try {
+        result.ai = await analyzeAI(statementA, statementB);
+    } catch (error) {
+        console.error(error.message);
+        result.ai = null;
+    }
 
     res.json(result);
 });
